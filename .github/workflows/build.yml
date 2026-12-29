@@ -12,6 +12,11 @@ on:
         type: choice
         options: [all, pos, restaurant, eshterak, delivery]
         default: all
+      mac:
+        description: Which GitHub Mac to build on (Intel when Apple-chip Macs are busy)
+        type: choice
+        options: [macos-latest, macos-15-intel, macos-13]
+        default: macos-latest
 
 permissions:
   contents: write
@@ -32,7 +37,7 @@ jobs:
             {"id":"delivery","repo":"MarwanHoteit/Mar-kit-Delivery-Desktop","key":"DELIVERY_DESKTOP_KEY","file":"mar-kit-delivery"}
           ]'
           want='${{ inputs.app }}'
-          m=$(echo "$apps" | jq -c --arg w "$want" '[.[] | select($w == "all" or .id == $w) | . as $a | ("windows-latest","macos-latest") | $a + {os: .}]')
+          m=$(echo "$apps" | jq -c --arg w "$want" --arg mac "${{ inputs.mac }}" '[.[] | select($w == "all" or .id == $w) | . as $a | ("windows-latest",$mac) | $a + {os: .}]')
           echo "matrix={\"include\":$m}" >> "$GITHUB_OUTPUT"
 
   build:
